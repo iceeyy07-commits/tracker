@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090d18">
+  <title>LIFE QUEST — Habit Tracker</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090d18;
+      --panel: #111827;
+      --panel-2: #151e30;
+      --border: #263248;
+      --text: #edf2fb;
+      --muted: #8c9bb2;
+      --green: #42e6a4;
+      --green-dark: #143e35;
+      --purple: #a78bfa;
+      --gold: #f5c96b;
+      --red: #fb7185;
+      --radius: 18px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 12% 0%, #14253a 0, transparent 38%),
+        radial-gradient(ellipse at 100% 20%, #211836 0, transparent 32%),
+        var(--bg);
+      color: var(--text);
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .app { max-width: 1080px; margin: auto; padding: 18px 16px 100px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:22px; }
+    .brand { display:flex; align-items:center; gap:11px; }
+    .brand-mark {
+      display:grid; place-items:center; width:42px; height:42px; border-radius:14px;
+      background:linear-gradient(145deg,#2c956f,#623cb5); box-shadow:0 6px 24px #42e6a433;
+      font-size:22px;
+    }
+    .brand h1 { font-size:17px; margin:0; letter-spacing:.11em; }
+    .brand small { display:block; color:var(--muted); font-size:11px; margin-top:3px; letter-spacing:.13em; }
+    .header-meta { display:flex; align-items:center; gap:10px; }
+    .level-pill { border:1px solid #485472; border-radius:999px; padding:8px 12px; color:var(--gold); font-weight:700; font-size:13px; white-space:nowrap; }
+    .icon-btn, .btn {
+      border:1px solid var(--border); color:var(--text); background:var(--panel-2);
+      border-radius:12px; padding:10px 13px; transition:.2s ease;
+    }
+    .icon-btn { width:42px; height:42px; padding:0; }
+    button:hover { transform:translateY(-1px); filter:brightness(1.13); }
+    button:active { transform:scale(.97); }
+    .btn.primary { background:linear-gradient(135deg,#13895e,#1da477); border-color:#2ab98a; color:#06150f; font-weight:800; }
+    .btn.purple { background:#31224e; border-color:#6b4c9f; color:#decfff; }
+    .btn.danger { color:#ffb5c0; border-color:#713344; background:#301b27; }
+    .btn.small { padding:7px 10px; border-radius:9px; font-size:12px; }
+    .muted { color:var(--muted); }
+    .eyebrow { color:var(--green); text-transform:uppercase; font-weight:800; font-size:11px; letter-spacing:.14em; }
+    h2 { font-size:23px; margin:6px 0 4px; }
+    h3 { font-size:15px; margin:0; }
+    p { line-height:1.55; }
+    .page-head { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin:22px 0 16px; }
+    .grid { display:grid; gap:14px; }
+    .stats-grid { grid-template-columns:repeat(4,1fr); margin:18px 0; }
+    .card {
+      background:linear-gradient(145deg,rgba(21,30,48,.96),rgba(15,22,36,.96));
+      border:1px solid var(--border); border-radius:var(--radius); padding:17px;
+      box-shadow:0 12px 30px #00000020;
+    }
+    .stat-card { min-height:115px; }
+    .stat-label { color:var(--muted); font-size:12px; }
+    .stat-value { font-size:25px; font-weight:800; margin:10px 0 3px; }
+    .stat-foot { color:var(--muted); font-size:11px; }
+    .hero {
+      position:relative; overflow:hidden; padding:22px;
+      background:linear-gradient(120deg,#102c2b,#16243a 60%,#241a3e);
+    }
+    .hero::after { content:"✦"; position:absolute; right:22px; top:10px; font-size:95px; color:#d5fff00d; }
+    .hero-top { display:flex; justify-content:space-between; gap:20px; align-items:center; }
+    .hero-date { color:#b6c5d8; font-size:13px; }
+    .progress-track { height:10px; background:#071612; border-radius:99px; overflow:hidden; margin:16px 0 8px; }
+    .progress-fill { width:0; height:100%; border-radius:99px; background:linear-gradient(90deg,#2bc884,#8fffc6); transition:width .5s; }
+    .progress-line { display:flex; justify-content:space-between; color:#b7c8c8; font-size:12px; }
+    .two-col { grid-template-columns:1.15fr .85fr; }
+    .section-title { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
+    .habit-list, .item-list { display:grid; gap:10px; }
+    .habit {
+      display:flex; align-items:center; gap:12px; padding:12px;
+      border:1px solid #26344a; border-radius:14px; background:#101a29;
+    }
+    .habit.done { border-color:#28785e; background:#10251f; }
+    .check {
+      flex:none; width:26px; height:26px; border:1.5px solid #62728b; border-radius:9px;
+      display:grid; place-items:center; color:#04120d; background:transparent;
+    }
+    .done .check { background:var(--green); border-color:var(--green); }
+    .habit-info { min-width:0; flex:1; }
+    .habit-name { font-weight:700; overflow-wrap:anywhere; }
+    .habit-sub { color:var(--muted); font-size:11px; margin-top:3px; }
+    .habit-xp { color:var(--gold); font-size:12px; white-space:nowrap; }
+    .actions { display:flex; gap:6px; }
+    .action-link { border:0; background:none; color:var(--muted); padding:5px; font-size:13px; }
+    .action-link:hover { color:var(--text); }
+    .xp-bar { height:8px; background:#25283a; border-radius:99px; overflow:hidden; margin:12px 0 8px; }
+    .xp-bar > span { display:block; height:100%; background:linear-gradient(90deg,#8c68ec,#d1adff); border-radius:99px; }
+    .empty { color:var(--muted); padding:20px 10px; text-align:center; font-size:13px; }
+    .subject-grid { grid-template-columns:repeat(2,1fr); }
+    .subject-card { text-align:left; min-height:94px; }
+    .subject-card span { display:block; font-size:22px; margin-bottom:8px; }
+    .subject-card strong { font-size:13px; }
+    .timer-display { font-variant-numeric:tabular-nums; font-size:48px; font-weight:800; text-align:center; margin:15px 0; letter-spacing:.04em; }
+    .timer-controls { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; }
+    .toolbar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
+    .toolbar select, .field input, .field select {
+      width:100%; padding:11px 12px; border-radius:11px; border:1px solid var(--border);
+      background:#0b1220; color:var(--text); outline:none;
+    }
+    .toolbar select { width:auto; }
+    .week-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; }
+    .week-day { text-align:center; border:1px solid var(--border); border-radius:12px; padding:10px 5px; background:#101827; }
+    .week-day.today { border-color:var(--green); }
+    .week-day .day-label { color:var(--muted); font-size:10px; }
+    .week-day .day-num { margin:5px 0; font-weight:800; }
+    .week-day .day-count { color:var(--green); font-size:10px; }
+    .month-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; }
+    .month-cell { min-height:68px; padding:6px; border:1px solid #202b3e; border-radius:10px; background:#101827; font-size:11px; }
+    .month-cell.blank { background:transparent; border-color:transparent; }
+    .month-cell.today { border-color:var(--green); }
+    .month-cell .marks { color:var(--green); margin-top:7px; font-size:10px; }
+    .calendar-labels { display:grid; grid-template-columns:repeat(7,1fr); text-align:center; color:var(--muted); font-size:10px; margin-bottom:6px; }
+    .reward-row, .history-row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .reward-cost { color:var(--gold); font-weight:800; white-space:nowrap; }
+    .badge-grid { grid-template-columns:repeat(2,1fr); }
+    .badge { text-align:center; padding:15px 8px; opacity:.45; }
+    .badge.unlocked { opacity:1; border-color:#6e572b; background:linear-gradient(145deg,#302718,#151e30); }
+    .badge-icon { font-size:27px; display:block; margin-bottom:7px; }
+    .bottom-nav {
+      position:fixed; z-index:5; left:50%; bottom:0; transform:translateX(-50%);
+      width:min(100%,720px); padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+      display:grid; grid-template-columns:repeat(5,1fr); gap:4px;
+      background:#0b111eee; border:1px solid #253149; border-bottom:0;
+      border-radius:18px 18px 0 0; backdrop-filter:blur(16px);
+    }
+    .nav-btn { border:0; background:transparent; color:var(--muted); border-radius:12px; padding:8px 3px; font-size:10px; }
+    .nav-btn .nav-icon { display:block; font-size:19px; margin-bottom:3px; }
+    .nav-btn.active { color:var(--green); background:#17342d; }
+    .modal-backdrop { position:fixed; inset:0; z-index:10; background:#02050bcc; display:grid; place-items:center; padding:16px; }
+    .modal { width:min(100%,440px); max-height:90vh; overflow:auto; background:#111a2a; border:1px solid #34415a; border-radius:20px; padding:20px; box-shadow:0 22px 80px #0009; }
+    .modal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+    .field { display:grid; gap:6px; margin:12px 0; }
+    .field label { color:#bcc8d8; font-size:12px; }
+    .modal-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:18px; }
+    .toast { position:fixed; z-index:20; left:50%; bottom:90px; transform:translateX(-50%); background:#163b31; border:1px solid #39aa7c; color:#e4fff2; padding:11px 16px; border-radius:12px; box-shadow:0 8px 30px #0008; }
+    .hidden { display:none !important; }
+    .reminder-row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .switch { accent-color:var(--green); width:18px; height:18px; }
+    .file-input { display:none; }
+    @media (max-width:700px) {
+      .app { padding:14px 13px 100px; }
+      .stats-grid { grid-template-columns:repeat(2,1fr); gap:9px; }
+      .stat-card { min-height:100px; padding:13px; }
+      .stat-value { font-size:22px; }
+      .two-col { grid-template-columns:1fr; }
+      .page-head { margin-top:18px; }
+      .header-meta .level-pill { font-size:11px; padding:7px 9px; }
+    }
+    @media (max-width:380px) {
+      .brand h1 { font-size:14px; }
+      .brand-mark { width:36px; height:36px; }
+      .week-grid { gap:3px; }
+      .week-day { padding:8px 2px; }
+      .month-cell { min-height:56px; padding:4px; }
+      .timer-display { font-size:40px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-mark">⚔</div>
+        <div><h1>LIFE QUEST</h1><small>BUILD YOUR LEGEND</small></div>
+      </div>
+      <div class="header-meta">
+        <span class="level-pill" id="headerLevel">LVL 1</span>
+        <button class="icon-btn" type="button" aria-label="Profile" data-page="profile">👤</button>
+      </div>
+    </header>
+    <main id="content"></main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button class="nav-btn active" data-page="home"><span class="nav-icon">⌂</span>Home</button>
+    <button class="nav-btn" data-page="habits"><span class="nav-icon">✓</span>Habits</button>
+    <button class="nav-btn" data-page="study"><span class="nav-icon">◈</span>Study</button>
+    <button class="nav-btn" data-page="calendar"><span class="nav-icon">▦</span>Calendar</button>
+    <button class="nav-btn" data-page="more"><span class="nav-icon">•••</span>More</button>
+  </nav>
+
+  <div id="modalRoot"></div>
+  <div id="toastRoot"></div>
+  <input id="restoreFile" class="file-input" type="file" accept="application/json">
+
+  <script>
+    (() => {
+      "use strict";
+      const STORAGE_KEY = "lifeQuest.v1";
+      const todayKey = () => {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+      };
+      const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
+      const freshData = () => ({
+        xp: 0, habits: [], studies: [], rewards: [], redemptions: [], settings: { remindersEnabled: false, fired: {} }
+      });
+      function loadData() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          return saved && typeof saved === "object" ? { ...freshData(), ...saved, settings:{...freshData().settings,...saved.settings} } : freshData();
+        } catch { return freshData(); }
+      }
+      let data = loadData();
+      let page = "home", calendarMode = "week", calendarMonth = new Date();
+      let selectedSubject = "Physics", timerSeconds = 0, timerInterval = null, timerRunning = false;
+      const $ = (sel, root=document) => root.querySelector(sel);
+      const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+      const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      const dateLabel = (d=new Date(), opts={weekday:"long",year:"numeric",month:"long",day:"numeric"}) => d.toLocaleDateString(undefined,opts);
+      const level = () => Math.floor(data.xp / 100) + 1;
+      const xpIntoLevel = () => data.xp % 100;
+      const todayHabits = () => data.habits.filter(h => !!h.log?.[todayKey()]);
+      const completion = () => data.habits.length ? Math.round(todayHabits().length / data.habits.length * 100) : 0;
+      function streakCount() {
+        const days = new Set(data.habits.flatMap(h => Object.keys(h.log || {}).filter(k => h.log[k])));
+        let count = 0, d = new Date();
+        if (!days.has(todayKey())) d.setDate(d.getDate()-1);
+        while (days.has(dateKey(d))) { count++; d.setDate(d.getDate()-1); }
+        return count;
+      }
+      function dateKey(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+      function toast(message) {
+        $("#toastRoot").innerHTML = `<div class="toast">${esc(message)}</div>`;
+        setTimeout(() => $("#toastRoot").innerHTML = "", 2600);
+      }
+      function setPage(next) {
+        page = next;
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.page === (next==="rewards"||next==="profile"||next==="reminders"||next==="data" ? "more" : next)));
+        render();
+      }
+      function habitHTML(h, withActions=true) {
+        const done = !!h.log?.[todayKey()];
+        return `<div class="habit ${done?"done":""}">
+          <button class="check" data-action="toggle-habit" data-id="${esc(h.id)}" aria-label="${done?"Mark incomplete":"Complete habit"}">${done?"✓":""}</button>
+          <div class="habit-info"><div class="habit-name">${esc(h.name)}</div>
+          <div class="habit-sub">${esc(h.category || "General")}${h.reminder?` · ⏰ ${esc(h.reminder)}`:""}</div></div>
+          <span class="habit-xp">+${Number(h.xp)||10} XP</span>
+          ${withActions?`<div class="actions"><button class="action-link" data-action="edit-habit" data-id="${esc(h.id)}" aria-label="Edit habit">✎</button><button class="action-link" data-action="delete-habit" data-id="${esc(h.id)}" aria-label="Delete habit">×</button></div>`:""}
+        </div>`;
+      }
+      function pageHead(title, sub, button="") {
+        return `<div class="page-head"><div><div class="eyebrow">${esc(sub)}</div><h2>${esc(title)}</h2></div>${button}</div>`;
+      }
+      function render() {
+        $("#headerLevel").textContent = `LVL ${level()}`;
+        const views = {home:homeView, habits:habitsView, study:studyView, calendar:calendarView, more:moreView, rewards:rewardsView, profile:profileView, reminders:remindersView, data:dataView};
+        $("#content").innerHTML = (views[page] || homeView)();
+        bindDynamic();
+      }
+      function homeView() {
+        const pct = completion(), done = todayHabits().length;
+        const recent = [...data.studies].sort((a,b)=>b.createdAt-a.createdAt).slice(0,3);
+        return `<div class="card hero">
+          <div class="hero-top"><div><div class="eyebrow">YOUR QUEST TODAY</div><h2>${dateLabel()}</h2><div class="hero-date">One step at a time. Keep your streak alive.</div></div>
+          <div style="font-size:38px">🛡️</div></div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div class="progress-line"><span>${done} of ${data.habits.length} habits completed</span><strong>${pct}%</strong></div>
+        </div>
+        <div class="grid stats-grid">
+          <div class="card stat-card"><div class="stat-label">TOTAL XP</div><div class="stat-value" style="color:var(--gold)">${data.xp}</div><div class="stat-foot">Your adventure score</div></div>
+          <div class="card stat-card"><div class="stat-label">PLAYER LEVEL</div><div class="stat-value" style="color:var(--purple)">${level()}</div><div class="stat-foot">${xpIntoLevel()} / 100 XP to next level</div></div>
+          <div class="card stat-card"><div class="stat-label">DAILY STREAK</div><div class="stat-value">🔥 ${streakCount()}</div><div class="stat-foot">Consecutive active days</div></div>
+          <div class="card stat-card"><div class="stat-label">STUDY TIME TODAY</div><div class="stat-value">${studyMinutes(todayKey())}<small style="font-size:13px"> min</small></div><div class="stat-foot">Focused learning</div></div>
+        </div>
+        <div class="grid two-col">
+          <section class="card"><div class="section-title"><h3>Today's Quests</h3><button class="btn small" data-page="habits">All habits</button></div>
+            <div class="habit-list">${data.habits.length ? data.habits.slice(0,5).map(h=>habitHTML(h,false)).join("") : `<div class="empty">No habits yet. Add your first quest.</div>`}</div>
+            ${data.habits.length>5?`<button class="action-link" data-page="habits">View all ${data.habits.length} habits →</button>`:""}
+          </section>
+          <section class="card"><div class="section-title"><h3>Level progress</h3><span>✨</span></div>
+            <div class="stat-value">Level ${level()}</div><div class="muted" style="font-size:12px">${100-xpIntoLevel()} XP until your next level</div>
+            <div class="xp-bar"><span style="width:${xpIntoLevel()}%"></span></div>
+            <div class="muted" style="font-size:11px">Complete habits and study sessions to earn XP.</div>
+            <div class="section-title" style="margin-top:22px"><h3>Recent study</h3><button class="action-link" data-page="study">Open planner →</button></div>
+            ${recent.length?recent.map(s=>`<div class="history-row" style="font-size:12px;padding:7px 0"><span>${esc(s.subject)}</span><span class="muted">${s.minutes} min · ${esc(s.date)}</span></div>`).join(""):`<div class="empty">No sessions recorded yet.</div>`}
+          </section>
+        </div>`;
+      }
+      function habitsView() {
+        return `${pageHead("Your habits","DAILY QUESTS",`<button class="btn primary" data-action="add-habit">＋ Add habit</button>`)}
+          <div class="card" style="margin-bottom:14px"><div class="section-title"><h3>This week</h3><span class="muted">${data.habits.length} active habits</span></div>${weekGrid()}</div>
+          <div class="card"><div class="section-title"><h3>Habit list</h3><span class="muted">Complete a quest to earn XP</span></div>
+          <div class="habit-list">${data.habits.length?data.habits.map(h=>habitHTML(h)).join(""):`<div class="empty">Your quest board is empty. Add a habit to get started.</div>`}</div></div>`;
+      }
+      function weekGrid() {
+        const now = new Date(), day = now.getDay(), mondayOffset = day===0?-6:1-day;
+        const monday = new Date(now); monday.setDate(now.getDate()+mondayOffset);
+        return `<div class="week-grid">${Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);const key=dateKey(d);const n=data.habits.filter(h=>h.log?.[key]).length;
+          return `<div class="week-day ${key===todayKey()?"today":""}"><div class="day-label">${d.toLocaleDateString(undefined,{weekday:"short"})}</div><div class="day-num">${d.getDate()}</div><div class="day-count">${n}/${data.habits.length}</div></div>`}).join("")}</div>`;
+      }
+      function studyMinutes(key) { return data.studies.filter(s=>s.date===key).reduce((sum,s)=>sum+(Number(s.minutes)||0),0); }
+      function studyView() {
+        const subjects=["Physics","Chemistry","Mathematics","Computer Science"];
+        const history=[...data.studies].sort((a,b)=>b.createdAt-a.createdAt).slice(0,20);
+        return `${pageHead("Study planner","FOCUS & LEARN")}
+          <div class="grid two-col">
+            <section class="card"><div class="section-title"><h3>Choose a subject</h3><span class="muted">Focus session</span></div>
+              <div class="grid subject-grid">${subjects.map((s,i)=>`<button class="btn subject-card ${selectedSubject===s?"purple":""}" data-action="subject" data-subject="${s}"><span>${["⚛️","🧪","📐","💻"][i]}</span><strong>${s}</strong></button>`).join("")}</div>
+              <div class="timer-display" id="timerDisplay">${formatTime(timerSeconds)}</div>
+              <div class="muted" style="text-align:center;margin-bottom:14px">Current subject: <strong>${esc(selectedSubject)}</strong></div>
+              <div class="timer-controls">
+                <button class="btn primary" data-action="timer-toggle">${timerRunning?"Pause":"Start session"}</button>
+                <button class="btn" data-action="timer-reset">Reset</button>
+                <button class="btn purple" data-action="timer-finish">Finish & save</button>
+              </div>
+              <p class="muted" style="font-size:11px;text-align:center;margin-bottom:0">Study sessions earn 5 XP per 25 focused minutes.</p>
+            </section>
+            <section class="card"><div class="section-title"><h3>Today's focus</h3><span>📚</span></div>
+              <div class="stat-value">${studyMinutes(todayKey())}<small style="font-size:13px"> minutes</small></div>
+              <div class="muted">Total tracked study time today</div>
+              <div class="xp-bar"><span style="width:${Math.min(100,studyMinutes(todayKey())/120*100)}%"></span></div>
+              <div class="muted" style="font-size:11px">Daily goal guide: 2 hours</div>
+            </section>
+          </div>
+          <section class="card" style="margin-top:14px"><div class="section-title"><h3>Study history</h3><span class="muted">${data.studies.length} sessions</span></div>
+            <div class="item-list">${history.length?history.map(s=>`<div class="history-row"><div><strong>${esc(s.subject)}</strong><div class="muted" style="font-size:11px">${esc(s.date)}</div></div><span class="reward-cost">${s.minutes} min</span></div>`).join(""):`<div class="empty">Your completed sessions will appear here.</div>`}</div>
+          </section>`;
+      }
+      function formatTime(s) { return `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`; }
+      function calendarView() {
+        const month=calendarMonth.getMonth(), year=calendarMonth.getFullYear();
+        const first=new Date(year,month,1), days=new Date(year,month+1,0).getDate(), offset=first.getDay();
+        let cells=Array(offset).fill(`<div class="month-cell blank"></div>`);
+        for(let n=1;n<=days;n++){
+          const d=new Date(year,month,n), key=dateKey(d), habits=data.habits.filter(h=>h.log?.[key]).length, studies=data.studies.filter(s=>s.date===key).length;
+          cells.push(`<div class="month-cell ${key===todayKey()?"today":""}"><strong>${n}</strong>${habits||studies?`<div class="marks">${habits?`✓${habits}`:""}${studies?` · 📚${studies}`:""}</div>`:""}</div>`);
+        }
+        const title=calendarMode==="week"?"This week":"Monthly overview";
+        return `${pageHead("Quest calendar","YOUR ACTIVITY")}
+          <div class="card">
+            <div class="toolbar"><button class="btn small" data-action="cal-prev">‹</button><strong>${calendarMode==="week"?title:calendarMonth.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</strong>
+              <div style="display:flex;gap:6px"><button class="btn small ${calendarMode==="week"?"purple":""}" data-action="cal-mode" data-mode="week">Week</button><button class="btn small ${calendarMode==="month"?"purple":""}" data-action="cal-mode" data-mode="month">Month</button><button class="btn small" data-action="cal-next">›</button></div>
+            </div>
+            ${calendarMode==="week"?weekGrid():`<div class="calendar-labels">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(x=>`<span>${x}</span>`).join("")}</div><div class="month-grid">${cells.join("")}</div>`}
+            <p class="muted" style="font-size:11px;margin-bottom:0">✓ indicates completed habits; 📚 indicates study sessions.</p>
+          </div>
+          <div class="grid stats-grid"><div class="card stat-card"><div class="stat-label">HABITS TODAY</div><div class="stat-value">${todayHabits().length}</div></div><div class="card stat-card"><div class="stat-label">STUDY MINUTES</div><div class="stat-value">${studyMinutes(todayKey())}</div></div></div>`;
+      }
+      function moreView() {
+        return `${pageHead("Your journey","PLAYER HUB")}
+          <div class="grid subject-grid">
+            <button class="btn subject-card" data-page="profile"><span>🧙</span><strong>Player profile</strong></button>
+            <button class="btn subject-card" data-page="rewards"><span>🎁</span><strong>Rewards shop</strong></button>
+            <button class="btn subject-card" data-page="reminders"><span>🔔</span><strong>Reminders</strong></button>
+            <button class="btn subject-card" data-page="data"><span>💾</span><strong>Data & backup</strong></button>
+          </div>`;
+      }
+      function rewardsView() {
+        const rewards=[...data.rewards];
+        return `${pageHead("Rewards shop","SPEND YOUR XP",`<button class="btn primary" data-action="add-reward">＋ Create reward</button>`)}
+          <div class="card" style="margin-bottom:14px"><div class="stat-label">AVAILABLE XP</div><div class="stat-value" style="color:var(--gold)">✨ ${data.xp} XP</div></div>
+          <div class="card"><div class="section-title"><h3>Custom rewards</h3><span class="muted">Redeem to claim</span></div>
+          <div class="item-list">${rewards.length?rewards.map(r=>`<div class="reward-row"><div><strong>${esc(r.name)}</strong><div class="muted" style="font-size:11px">Your reward, your rules</div></div><div class="actions"><span class="reward-cost">${r.cost} XP</span><button class="btn small primary" data-action="redeem" data-id="${esc(r.id)}" ${data.xp<r.cost?"disabled":""}>Redeem</button><button class="action-link" data-action="delete-reward" data-id="${esc(r.id)}">×</button></div></div>`).join(""):`<div class="empty">Create a reward to give your XP a purpose.</div>`}</div></div>
+          <div class="card" style="margin-top:14px"><h3>Recently redeemed</h3><div class="item-list" style="margin-top:12px">${data.redemptions.length?[...data.redemptions].reverse().slice(0,8).map(r=>`<div class="history-row"><span>${esc(r.name)}</span><span class="muted">${esc(r.date)} · −${r.cost} XP</span></div>`).join(""):`<div class="empty">No rewards redeemed yet.</div>`}</div></div>`;
+      }
+      function profileView() {
+        const completed=data.habits.reduce((n,h)=>n+Object.values(h.log||{}).filter(Boolean).length,0);
+        const totalStudy=data.studies.reduce((n,s)=>n+(Number(s.minutes)||0),0);
+        const badges=[
+          ["🌱","First steps",completed>=1],["🔥","Seven-day streak",streakCount()>=7],
+          ["📚","Scholar",totalStudy>=300],["⚔️","Quest master",completed>=50],
+          ["💎","Level 5 hero",level()>=5],["🧠","Focused mind",data.studies.length>=10]
+        ];
+        return `${pageHead("Player profile","YOUR LEGEND")}
+          <div class="card hero"><div class="hero-top"><div><div class="eyebrow">ADVENTURER</div><h2>Level ${level()} Hero</h2><div class="hero-date">Keep showing up. Your story is still unfolding.</div></div><span style="font-size:44px">🧙</span></div>
+            <div class="xp-bar"><span style="width:${xpIntoLevel()}%"></span></div><div class="progress-line"><span>${xpIntoLevel()} / 100 XP to next level</span><strong>${data.xp} total XP</strong></div>
+          </div>
+          <div class="grid stats-grid"><div class="card stat-card"><div class="stat-label">TOTAL XP</div><div class="stat-value">${data.xp}</div></div><div class="card stat-card"><div class="stat-label">HABITS COMPLETED</div><div class="stat-value">${completed}</div></div><div class="card stat-card"><div class="stat-label">STUDY MINUTES</div><div class="stat-value">${totalStudy}</div></div><div class="card stat-card"><div class="stat-label">CURRENT STREAK</div><div class="stat-value">🔥 ${streakCount()}</div></div></div>
+          <div class="card"><div class="section-title"><h3>Achievements</h3><span class="muted">${badges.filter(b=>b[2]).length}/${badges.length} unlocked</span></div>
+            <div class="grid badge-grid">${badges.map(b=>`<div class="card badge ${b[2]?"unlocked":""}"><span class="badge-icon">${b[0]}</span><strong>${b[1]}</strong><div class="muted" style="font-size:10px;margin-top:5px">${b[2]?"Unlocked":"Keep progressing"}</div></div>`).join("")}</div>
+          </div>`;
+      }
+      function remindersView() {
+        return `${pageHead("Reminders","STAY ON TRACK")}
+          <div class="card">
+            <div class="reminder-row"><div><h3>Habit reminders</h3><div class="muted" style="font-size:12px;margin-top:5px">Allow notifications for reminders while the app is open.</div></div><input class="switch" type="checkbox" id="reminderSwitch" ${data.settings.remindersEnabled?"checked":""}></div>
+            <p class="muted" style="font-size:11px">On Android, this page is structured for Capacitor Local Notifications. Browser reminders require the app to be open.</p>
+          </div>
+          <div class="card" style="margin-top:14px"><div class="section-title"><h3>Habit reminder times</h3><button class="btn small" data-page="habits">Manage habits</button></div>
+            ${data.habits.length?data.habits.map(h=>`<div class="reminder-row" style="padding:10px 0;border-top:1px solid var(--border)"><div><strong>${esc(h.name)}</strong><div class="muted" style="font-size:11px">Daily reminder</div></div><input type="time" value="${esc(h.reminder||"")}" data-action="reminder-time" data-id="${esc(h.id)}" style="background:#0b1220;color:var(--text);border:1px solid var(--border);border-radius:9px;padding:8px"></div>`).join(""):`<div class="empty">Add habits before setting reminder times.</div>`}
+          </div>`;
+      }
+      function dataView() {
+        return `${pageHead("Data & backup","YOUR DATA, YOUR DEVICE")}
+          <div class="card"><div class="section-title"><h3>Local data</h3><span>🔒</span></div>
+            <p class="muted">Your habits, XP, study history, rewards, and settings are saved in this device's browser storage. Clearing browser/app data removes this copy.</p>
+            <div class="grid subject-grid">
+              <button class="btn primary" data-action="export">⬇ Export backup</button>
+              <button class="btn" data-action="restore">⬆ Restore backup</button>
+            </div>
+            <button class="btn danger" style="margin-top:12px;width:100%" data-action="clear-data">Delete all local data</button>
+          </div>
+          <div class="card" style="margin-top:14px"><h3>Backup contents</h3><p class="muted" style="font-size:12px;margin-bottom:0">Backup files are JSON and can be restored in LIFE QUEST. Export regularly if you want to keep a separate copy.</p></div>`;
+      }
+
+      function openModal(title, body, onSubmit) {
+        $("#modalRoot").innerHTML = `<div class="modal-backdrop" id="modalBackdrop"><form class="modal" id="modalForm">
+          <div class="modal-head"><h3>${esc(title)}</h3><button type="button" class="action-link" data-action="close-modal">✕</button></div>
+          ${body}<div class="modal-actions"><button type="button" class="btn" data-action="close-modal">Cancel</button><button class="btn primary" type="submit">Save</button></div>
+        </form></div>`;
+        $("#modalBackdrop").addEventListener("click", e=>{if(e.target.id==="modalBackdrop") closeModal();});
+        $("#modalForm").addEventListener("submit", e=>{e.preventDefault(); onSubmit(new FormData(e.currentTarget));});
+      }
+      function closeModal() { $("#modalRoot").innerHTML=""; }
+      const field = (label,name,type="text",value="",extra="") => `<div class="field"><label for="f-${name}">${label}</label><input id="f-${name}" name="${name}" type="${type}" value="${esc(value)}" ${extra} required></div>`;
+      function addHabit(existing=null) {
+        const h=existing||{};
+        openModal(existing?"Edit habit":"Create a habit",`
+          ${field("Habit name","name","text",h.name||"",'maxlength="60" placeholder="e.g. Read 20 pages"')}
+          <div class="field"><label for="f-category">Category</label><select id="f-category" name="category"><option ${h.category==="Health"?"selected":""}>Health</option><option ${h.category==="Learning"?"selected":""}>Learning</option><option ${h.category==="Mindfulness"?"selected":""}>Mindfulness</option><option ${h.category==="Fitness"?"selected":""}>Fitness</option><option ${h.category==="General"||!h.category?"selected":""}>General</option></select></div>
+          ${field("XP reward (1–100)","xp","number",h.xp||10,'min="1" max="100"')}
+          ${field("Reminder time (optional)","reminder","time",h.reminder||"")}
+        `, f=>{
+          const name=String(f.get("name")).trim(), xp=Math.max(1,Math.min(100,Number(f.get("xp"))||10));
+          if(existing) Object.assign(existing,{name,category:f.get("category"),xp,reminder:f.get("reminder")});
+          else data.habits.push({id:uid(),name,category:f.get("category"),xp,reminder:f.get("reminder"),log:{}});
+          save(); closeModal(); render(); toast(existing?"Habit updated":"Habit added to your quest board");
+        });
+      }
+      function addReward() {
+        openModal("Create a reward",`${field("Reward name","name","text","",'maxlength="60" placeholder="e.g. Movie night"')}${field("XP cost","cost","number","50",'min="1" max="100000"')}`,f=>{
+          data.rewards.push({id:uid(),name:String(f.get("name")).trim(),cost:Math.max(1,Number(f.get("cost"))||1)});
+          save();closeModal();render();toast("Reward added");
+        });
+      }
+      function bindDynamic() {
+        $("#content").onclick = handleClick;
+        $("#modalRoot").onclick = e => { const b=e.target.closest("[data-action]"); if(b && b.dataset.action==="close-modal") closeModal(); };
+        const toggle=$("#reminderSwitch");
+        if(toggle) toggle.onchange=async()=>{
+          if(toggle.checked && "Notification" in window){
+            const permission=await Notification.requestPermission();
+            if(permission!=="granted"){toggle.checked=false;data.settings.remindersEnabled=false;toast("Notification permission was not granted");}
+            else {data.settings.remindersEnabled=true;toast("Reminders enabled while the app is open");}
+          } else data.settings.remindersEnabled=toggle.checked;
+          save();
+        };
+        document.querySelectorAll('[data-action="reminder-time"]').forEach(input=>input.onchange=()=>{
+          const h=data.habits.find(x=>x.id===input.dataset.id); if(h){h.reminder=input.value;save();toast("Reminder time saved");}
+        });
+      }
+      function handleClick(e) {
+        const nav=e.target.closest("[data-page]");
+        if(nav){setPage(nav.dataset.page);return;}
+        const b=e.target.closest("[data-action]"); if(!b)return;
+        const id=b.dataset.id, h=data.habits.find(x=>x.id===id);
+        switch(b.dataset.action){
+          case "add-habit": addHabit(); break;
+          case "edit-habit": if(h)addHabit(h); break;
+          case "delete-habit": if(h&&confirm(`Delete "${h.name}"? Its completion history will be removed.`)){data.habits=data.habits.filter(x=>x.id!==id);save();render();toast("Habit deleted");} break;
+          case "toggle-habit": if(h){h.log=h.log||{};if(h.log[todayKey()]){delete h.log[todayKey()];data.xp=Math.max(0,data.xp-(Number(h.xp)||10));toast("Habit unchecked");}else{h.log[todayKey()]=true;data.xp+=Number(h.xp)||10;toast(`Quest complete · +${h.xp||10} XP`);}save();render();} break;
+          case "subject": selectedSubject=b.dataset.subject; render(); break;
+          case "timer-toggle": timerRunning=!timerRunning;if(timerRunning){timerInterval=setInterval(()=>{timerSeconds++;const d=$("#timerDisplay");if(d)d.textContent=formatTime(timerSeconds);},1000);}else{clearInterval(timerInterval);timerInterval=null;}render();break;
+          case "timer-reset": clearInterval(timerInterval);timerInterval=null;timerRunning=false;timerSeconds=0;render();break;
+          case "timer-finish": finishTimer();break;
+          case "cal-mode": calendarMode=b.dataset.mode;render();break;
+          case "cal-prev": shiftCalendar(-1);render();break;
+          case "cal-next": shiftCalendar(1);render();break;
+          case "add-reward": addReward();break;
+          case "delete-reward": if(confirm("Delete this reward?")){data.rewards=data.rewards.filter(x=>x.id!==id);save();render();}break;
+          case "redeem": redeem(id);break;
+          case "export": exportData();break;
+          case "restore": $("#restoreFile").click();break;
+          case "clear-data": if(confirm("Permanently delete all LIFE QUEST data from this device?")){localStorage.removeItem(STORAGE_KEY);data=freshData();save();render();toast("Local data cleared");}break;
+        }
+      }
+      function shiftCalendar(amount) {
+        if(calendarMode==="month") calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+amount,1);
+        else {const d=new Date();d.setDate(d.getDate()+amount*7);calendarMonth=d;}
+      }
+      function finishTimer() {
+        clearInterval(timerInterval);timerInterval=null;timerRunning=false;
+        const mins=Math.floor(timerSeconds/60);
+        if(mins<1){toast("Study for at least one minute to save a session");render();return;}
+        data.studies.push({id:uid(),subject:selectedSubject,minutes:mins,date:todayKey(),createdAt:Date.now()});
+        const earned=Math.floor(mins/25)*5;data.xp+=earned;timerSeconds=0;save();render();
+        toast(`Session saved${earned?` · +${earned} XP`:""}`);
+      }
+      function redeem(id) {
+        const r=data.rewards.find(x=>x.id===id);if(!r)return;
+        if(data.xp<r.cost){toast("Not enough XP yet");return;}
+        if(confirm(`Redeem "${r.name}" for ${r.cost} XP?`)){data.xp-=r.cost;data.redemptions.push({name:r.name,cost:r.cost,date:todayKey()});save();render();toast("Reward redeemed!");}
+      }
+      function exportData() {
+        const blob=new Blob([JSON.stringify({app:"LIFE QUEST",version:1,exportedAt:new Date().toISOString(),data},null,2)],{type:"application/json"});
+        const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`life-quest-backup-${todayKey()}.json`;a.click();URL.revokeObjectURL(a.href);toast("Backup downloaded");
+      }
+      $("#restoreFile").addEventListener("change", async e=>{
+        const file=e.target.files?.[0]; if(!file)return;
+        try{
+          const obj=JSON.parse(await file.text()), incoming=obj.data||obj;
+          if(!incoming||!Array.isArray(incoming.habits)||!Array.isArray(incoming.studies)||typeof incoming.xp!=="number") throw new Error("Invalid backup");
+          if(confirm("Restore this backup? It will replace the data currently on this device.")){
+            data={...freshData(),...incoming,settings:{...freshData().settings,...incoming.settings}};
+            save();render();toast("Backup restored");
+          }
+        }catch{alert("Could not restore that file. Choose a valid LIFE QUEST JSON backup.");}
+        e.target.value="";
+      });
+      function reminderTick() {
+        if(!data.settings.remindersEnabled)return;
+        const now=new Date(), hh=String(now.getHours()).padStart(2,"0"), mm=String(now.getMinutes()).padStart(2,"0"), time=`${hh}:${mm}`;
+        data.habits.filter(h=>h.reminder===time&&!h.log?.[todayKey()]).forEach(h=>{
+          const key=`${todayKey()}-${h.id}-${time}`;
+          if(data.settings.fired[key])return;
+          data.settings.fired[key]=true;save();
+          const msg=`LIFE QUEST: Time for "${h.name}"`;
+          if("Notification" in window&&Notification.permission==="granted") new Notification("Your quest awaits", {body:msg});
+          else toast(msg);
+        });
+      }
+      document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.page)));
+      setInterval(reminderTick,30000);
+      render();
+    })();
+  </script>
+</body>
+</html>
